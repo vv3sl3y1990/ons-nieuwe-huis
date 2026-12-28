@@ -1,0 +1,4 @@
+[["tour1","document.getElementById('tourbtn').click()",null,null,null,null,null,1500],
+["tour2","document.getElementById('tnext').click()",null,null,null,null,null,1500],
+["tour_na","__game.toggleReno();__game.tourTo(3)",null,null,null,null,null,1800],
+["tour_stop","document.getElementById('tstop').click()",null,null,null,null,null,600]]

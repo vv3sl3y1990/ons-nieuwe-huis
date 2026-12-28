@@ -1,0 +1,9 @@
+[["start",null],
+["menu","document.getElementById('menubtn').click()"],
+["keuken_nu","document.getElementById('menubtn').click()",1.6,4.15,0,1.25,-0.18],
+["keuken_na","__game.toggleReno()",1.6,4.15,0,1.25,-0.18,1500],
+["kastenwand_na",null,1.6,4.15,0,-1.4,-0.1],
+["woon_na",null,4.4,5.5,0,-0.75,-0.15],
+["woon_avond","__game.setNight(1);__game.MODE.night=1",4.4,5.5,0,-0.75,-0.15,1500],
+["woon_avond_uit","__game.setLamps(0)",4.4,5.5,0,-0.75,-0.15],
+["trap_boven","__game.setLamps(1);__game.setNight(0);__game.MODE.night=0;__game.toggleReno()",3.4,4.5,1,-1.57,-0.6,800]]

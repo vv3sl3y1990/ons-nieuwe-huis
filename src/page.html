@@ -1,0 +1,61 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flierveld 43 – 3D rondlopen</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#fff;color-scheme:dark}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;cursor:crosshair}
+.hud{position:fixed;background:rgba(15,20,30,.62);border-radius:8px;padding:6px 10px}
+#room{left:12px;top:12px;font-weight:600}
+#bar{left:12px;bottom:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;background:none;padding:0;pointer-events:none}#bar button{pointer-events:auto}
+#menu{left:12px;bottom:56px;max-width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 140px);overflow:auto;padding:10px 12px;background:rgba(15,20,30,.88)}
+.mh{font-size:12px;color:#b6c0d6;margin:6px 0 4px;text-transform:uppercase;letter-spacing:.04em}.mh:first-child{margin-top:0}.mg{display:flex;gap:6px;flex-wrap:wrap}
+#menubtn[aria-expanded=true],.on{background:#2f6fde!important;border-color:#2f6fde!important}
+#tour{left:12px;top:50px;max-width:min(430px,calc(100vw - 340px));min-width:250px;padding:10px 14px;background:rgba(15,20,30,.8)}
+#tstep{font-size:12px;color:#b6c0d6}#tname{font-size:18px;font-weight:700;margin:1px 0 2px}#ttext{color:#dde3ef}#tour .row{margin-top:8px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+button{font:inherit;color:#fff;background:rgba(15,20,30,.68);border:1px solid rgba(255,255,255,.28);border-radius:7px;padding:5px 10px;cursor:pointer}
+button:hover{background:#1f3864}button:focus-visible{outline:2px solid #ffc45e}
+#map{position:fixed;right:12px;top:12px;width:300px;height:112px;background:rgba(15,20,30,.62);border-radius:8px}
+#hint{left:50%;top:60%;transform:translateX(-50%);white-space:nowrap}
+#cross{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0008;pointer-events:none}
+textarea{width:100%;box-sizing:border-box;font:12px monospace;background:#0e1528;color:#fff;border:1px solid #4a5878;border-radius:6px;padding:6px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.primary{background:#2f6fde;border:0}
+#start,.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,22,.55);overflow:auto}
+.card{background:#16213a;border-radius:14px;padding:22px 26px;max-width:470px;margin:12px;box-shadow:0 12px 50px #0009}
+h1{margin:0 0 6px;font-size:21px}table{border-collapse:collapse;margin:10px 0}td{padding:2px 12px 2px 0;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
+#go,#gotour{font-size:16px;padding:9px 18px}#gotour{background:#2f6fde;border:0}small{color:#b6c0d6;display:block;margin-top:10px}
+canvas#c{touch-action:none;-webkit-user-select:none;user-select:none}
+#joy{position:fixed;left:22px;bottom:70px;width:124px;height:124px;border-radius:50%;background:rgba(15,20,30,.35);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.55)}
+#usebtn{position:fixed;right:22px;bottom:84px;width:78px;height:78px;border-radius:50%;font-weight:600;font-size:13px;background:rgba(47,111,222,.85);border:0;display:none}
+.touch #joy{display:block}.touch #usebtn:not([hidden]){display:block}
+.touch .desk{display:none}.mob{display:none}.touch .mob{display:table-row}
+.touch #bar{flex-wrap:nowrap;overflow-x:auto;bottom:calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.touch #bar button{flex:0 0 auto;padding:8px 12px}.touch #full,.touch #mine{display:none}
+.touch #tour{top:auto;bottom:calc(58px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}.touch .tour-on #joy{display:none}
+@media (max-width:760px){#tour{max-width:calc(100vw - 24px);top:auto;bottom:56px}}
+.touch #map{width:180px;height:67px}
+.touch #hint{top:auto;bottom:190px}
+@media (max-width:600px){.card{padding:16px 18px}h1{font-size:18px}}
+#catlabel{transform:translateX(-50%);pointer-events:none;font-size:12px;padding:2px 8px;white-space:nowrap}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" tabindex="0"></canvas><div id="catlabel" class="hud" hidden></div><div id="joy"><div id="knob"></div></div><button id="usebtn" hidden>Deur</button><div id="cross"></div>
+<div id="room" class="hud"></div><canvas id="map" width="300" height="112"></canvas><div id="hint" class="hud" hidden></div>
+<div id="bar" class="hud"><button id="menubtn" aria-expanded="false">☰ Menu</button><button id="tourbtn">▶ Rondleiding</button><button id="daybtn">🌙 Avond</button><button id="lampbtn" hidden>💡 Lampen uit</button><button id="renobtn">🔨 Na verbouwing</button></div>
+<div id="menu" class="hud" hidden>
+<div class="mh">Naar een plek</div><div class="mg"><button data-go="hal">1 Hal</button><button data-go="woon">2 Woonkamer</button><button data-go="keuken">3 Keuken</button><button data-go="tuin">4 Tuin</button><button data-go="eerste">5 1e verdieping</button><button data-go="tweede">6 2e verdieping</button><button data-go="terras">7 Dakterras</button></div>
+<div class="mh">In huis</div><div class="mg"><button id="findcat">🐈 Waar is Max?</button><button id="openall">🚪 Binnendeuren open/dicht</button><button id="mine">🛋 Mijn indeling</button></div>
+<div class="mh">Beeld</div><div class="mg"><button id="mapbtn">🗺 Kaartje (M)</button><button id="full">⛶ Volledig scherm (F)</button><button id="help">❔ Uitleg</button></div></div>
+<div id="tour" class="hud" hidden><div id="tstep"></div><div id="tname"></div><div id="ttext"></div><div class="row"><button id="tprev" aria-label="Vorige">◀</button><button id="tplay">⏸ Pauze</button><button id="tnext">Volgende ▶</button><button id="tstop">✕ Stop</button></div></div>
+<div id="fade"></div>
+<div id="start"><div class="card"><h1>Flierveld 43 – rondlopen</h1>
+<table><tr class="mob"><td>Linkerduim</td><td>lopen met de joystick (ver duwen = sneller)</td></tr><tr class="mob"><td>Rechts slepen</td><td>rondkijken</td></tr><tr class="mob"><td>Tik / knop</td><td>deur openen of sluiten (richt het puntje erop)</td></tr><tr class="mob"><td>Tip</td><td>telefoon dwars houden</td></tr><tr class="desk"><td>W A S D / pijltjes</td><td>lopen (← → draaien)</td></tr><tr class="desk"><td>Muis</td><td>rondkijken (klik in beeld; lukt vastzetten niet, sleep dan)</td></tr><tr class="desk"><td>Shift</td><td>sneller lopen</td></tr><tr class="desk"><td>E, spatie of klik</td><td>deur openen of sluiten</td></tr><tr><td>Trap</td><td>gewoon omhoog of omlaag lopen</td></tr><tr><td>Max 🐈</td><td>loopt zelf door het huis; kijk naar hem en druk E / klik / tik om hem te aaien</td></tr><tr class="desk"><td>1 t/m 7</td><td>direct naar een plek</td></tr><tr class="desk"><td>M / F / Esc</td><td>kaartje / volledig scherm / muis loslaten</td></tr><tr class="desk"><td>T / N / L / V</td><td>rondleiding / avond / lampen / na verbouwing</td></tr><tr><td>Rondleiding</td><td>loopt vanzelf langs alle kamers; lopen of Stop zet hem uit</td></tr></table>
+<div class="row"><button id="gotour" class="primary" disabled>▶ Rondleiding</button><button id="go" disabled>Laden…</button><button id="mine2">Mijn indeling plakken</button></div>
+<small>Indicatief: nagebouwd van plattegrond en brochurefoto's. Hoogtes van ramen, deuren en meubels zijn geschat. Met "Na verbouwing" zie je de geplande PVC-vloer, gestucte muren en een voorbeeldkeuken (vorm en kleuren zijn nog niet gekozen).</small></div></div>
+<div id="layout" class="modal" hidden><div class="card"><h1>Mijn indeling</h1>
+<p>Open de pagina <b>Flierveld 43 – inrichten</b>, klik op <b>Kopieer indeling voor 3D</b> en plak de code hieronder (Ctrl+V).</p>
+<textarea id="code" rows="5" placeholder="FL43:[…]" spellcheck="false"></textarea>
+<div class="row"><button id="apply" class="primary">Toepassen</button><button id="std">Standaardindeling</button><button id="close">Terug naar de woning</button></div>
+<small id="lmsg" role="status"></small></div></div>
+<script>/*SCENE*/</script><script>/*MESH*/</script><script>/*LIGHTJS*/</script><script>/*FURN*/</script>
+<script>window.PROBES=/*PROBES*/null;window.LIGHT="/*LIGHT*/";window.LIGHT2="/*LIGHT2*/";</script>
+<script>/*ENGINE*/</script>
+</body></html>
